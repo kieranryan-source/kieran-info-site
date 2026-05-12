@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kieran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #050505;
+    --fg: #f5f5f5;
+    --fg-soft: rgba(245, 245, 245, 0.78);
+    --fg-mid: rgba(245, 245, 245, 0.55);
+    --fg-dim: rgba(245, 245, 245, 0.35);
+    --hairline: rgba(245, 245, 245, 0.18);
+    --hairline-strong: rgba(245, 245, 245, 0.45);
+    --card-bg: rgba(245, 245, 245, 0.03);
+    --card-hover: rgba(245, 245, 245, 0.06);
+    --grain: rgba(255, 255, 255, 0.02);
+
+    --c-visible: #7d75c4;
+    --c-howwork: #c47a4e;
+    --c-obsess:  #87a85c;
+    --c-rabbit:  #5e8db8;
+  }
+  html.light {
+    --bg: #f5f5f5;
+    --fg: #050505;
+    --fg-soft: rgba(5, 5, 5, 0.82);
+    --fg-mid: rgba(5, 5, 5, 0.58);
+    --fg-dim: rgba(5, 5, 5, 0.38);
+    --hairline: rgba(5, 5, 5, 0.2);
+    --hairline-strong: rgba(5, 5, 5, 0.5);
+    --card-bg: rgba(5, 5, 5, 0.025);
+    --card-hover: rgba(5, 5, 5, 0.06);
+    --grain: rgba(0, 0, 0, 0.025);
+
+    --c-visible: #6a5fbf;
+    --c-howwork: #c45a1f;
+    --c-obsess:  #5d8a2b;
+    --c-rabbit:  #3d6fa3;
+  }
+
+  html, body {
+    width: 100%; min-height: 100%;
+    background: var(--bg);
+    transition: background 0.4s ease;
+  }
+  body {
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    transition: color 0.4s ease;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .grain {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: radial-gradient(var(--grain) 1px, transparent 1px);
+    background-size: 4px 4px;
+    opacity: 0.6;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: clamp(20px, 4vh, 48px) clamp(20px, 4vw, 56px) 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px;
+    margin-bottom: 28px;
+    border-bottom: 0.5px solid var(--hairline);
+    font-size: 11px;
+    color: var(--fg-dim);
+    letter-spacing: 0.06em;
+  }
+  .topbar .left { display: flex; align-items: center; gap: 10px; }
+  .topbar .right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+  .topbar .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--fg-mid);
+    animation: dotPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes dotPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+  .btn {
+    background: transparent;
+    border: 0.5px solid var(--hairline);
+    border-radius: 3px;
+    padding: 4px 9px;
+    color: var(--fg-mid);
+    font-family: inherit;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .btn:hover {
+    background: var(--card-hover);
+    border-color: var(--hairline-strong);
+    color: var(--fg);
+  }
+  .btn.on {
+    color: var(--fg);
+    border-color: var(--hairline-strong);
+  }
+  .btn-glyph { font-size: 11px; }
+
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 28px;
+    margin-bottom: clamp(20px, 3vh, 36px);
+    opacity: 0;
+    animation: fadeUp 0.6s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    flex-wrap: wrap;
+  }
+  .header-left {
+    display: flex; align-items: center; gap: clamp(16px, 2vw, 28px);
+    flex: 1; min-width: 280px;
+  }
+  .avatar {
+    width: clamp(90px, 10vw, 140px);
+    height: clamp(90px, 10vw, 140px);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .avatar::before {
+    content: '';
+    position: absolute;
+    inset: -8%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--fg) 0%, transparent 60%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+    z-index: -1;
+  }
+  .avatar.lit::before {
+    opacity: 0.12;
+    animation: avatarBreathe 3.4s ease-in-out infinite;
+  }
+  @keyframes avatarBreathe {
+    0%, 100% { opacity: 0.08; transform: scale(1); }
+    50% { opacity: 0.18; transform: scale(1.06); }
+  }
+  .avatar.celebrate {
+    animation: avatarCelebrate 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes avatarCelebrate {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.12); }
+    65% { transform: scale(0.97); }
+    100% { transform: scale(1); }
+  }
+  .avatar-message {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-4px);
+    font-size: 10px;
+    color: var(--fg-mid);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s;
+  }
+  .avatar.lit .avatar-message {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .avatar.final .avatar-message {
+    opacity: 0;
+  }
+  .avatar img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .avatar-logo {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .avatar:hover .avatar-logo {
+    transform: scale(1.05);
+  }
+  .logo-head {
+    fill: var(--fg);
+    stroke: var(--fg);
+    stroke-width: 0.25;
+    stroke-miterlimit: 10;
+    transition: fill 0.4s ease, stroke 0.4s ease;
+  }
+  .logo-detail {
+    fill: var(--bg);
+    transition: fill 0.4s ease;
+  }
+  .avatar-placeholder {
+    font-size: clamp(22px, 2.4vw, 36px);
+    font-weight: 500;
+    color: var(--fg-mid);
+    letter-spacing: -0.02em;
+    user-select: none;
+  }
+  .title-block { flex: 1; min-width: 0; }
+  .title-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .name {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 400;
+    font-size: clamp(32px, 4.5vw, 60px);
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .name-blink {
+    display: inline-block;
+    width: clamp(7px, 0.6vw, 11px);
+    height: clamp(26px, 3vw, 44px);
+    background: var(--fg);
+    border-radius: 1.5px;
+    transform: translateY(2px);
+    animation: blink 1.3s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 45% { opacity: 1; }
+    55%, 100% { opacity: 0; }
+  }
+
+  .tagline {
+    font-size: clamp(12px, 1vw, 15px);
+    color: var(--fg-mid);
+    font-weight: 300;
+    margin-top: 8px;
+    max-width: 56ch;
+  }
+
+  .meta {
+    text-align: right;
+    font-size: 11px;
+    color: var(--fg-dim);
+    letter-spacing: 0.06em;
+    line-height: 1.7;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .meta-count { color: var(--fg); font-weight: 500; font-size: 12px; }
+
+  .legend {
+    display: flex; gap: 18px;
+    margin-bottom: 16px;
+    padding: 10px 0;
+    flex-wrap: wrap;
+    font-size: 10px;
+    color: var(--fg-mid);
+    letter-spacing: 0.08em;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 7px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    user-select: none;
+  }
+  .legend-item:hover, .legend-item.active { color: var(--fg); }
+  .legend-swatch {
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    transition: transform 0.2s ease;
+  }
+  .legend-item:hover .legend-swatch,
+  .legend-item.active .legend-swatch { transform: scale(1.2); }
+  .legend-swatch.visible { background: var(--c-visible); }
+  .legend-swatch.howwork { background: var(--c-howwork); }
+  .legend-swatch.obsess  { background: var(--c-obsess); }
+  .legend-swatch.rabbit  { background: var(--c-rabbit); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 760px)  { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px)  { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    position: relative;
+    background: var(--card-bg);
+    border: 0.5px solid var(--hairline);
+    border-radius: 5px;
+    padding: 20px 18px 22px;
+    cursor: pointer;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 0.25s ease,
+      background 0.25s ease,
+      opacity 0.3s ease;
+    min-height: 220px;
+    display: flex; flex-direction: column;
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .card:hover {
+    background: var(--card-hover);
+    border-color: var(--hairline-strong);
+    transform: translateY(-3px);
+  }
+  .grid.dimmed .card:not(.open):not(:hover) { opacity: 0.55; }
+  .card .card-shade {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    z-index: 5;
+    border-radius: inherit;
+  }
+  .grid.filtered .card.filtered-out .card-shade {
+    opacity: 0.78;
+  }
+  .grid.filtered .card.filtered-out {
+    pointer-events: none;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.85;
+    transition: height 0.3s ease, opacity 0.3s ease;
+  }
+  .card:hover::before, .card.open::before { height: 5px; opacity: 1; }
+
+  .card.visible { --accent: var(--c-visible); }
+  .card.howwork { --accent: var(--c-howwork); }
+  .card.obsess  { --accent: var(--c-obsess); }
+  .card.rabbit  { --accent: var(--c-rabbit); }
+
+  .card-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .card-icon {
+    width: 30px; height: 30px;
+    border-radius: 4px;
+    background: transparent;
+    border: 0.5px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 15px;
+    line-height: 1;
+    transition: background 0.3s ease, transform 0.3s ease;
+  }
+  .card:hover .card-icon, .card.open .card-icon {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    transform: scale(1.05);
+  }
+  @supports not (background: color-mix(in srgb, red, blue)) {
+    .card:hover .card-icon, .card.open .card-icon {
+      background: rgba(245, 245, 245, 0.08);
+    }
+  }
+  .card-num-tag {
+    text-align: right;
+    font-size: 9px;
+    line-height: 1.5;
+    color: var(--fg-dim);
+    letter-spacing: 0.1em;
+  }
+  .card-num { display: block; color: var(--fg-mid); }
+  .card-tag {
+    display: block;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.85;
+    font-weight: 500;
+  }
+  .card-title {
+    font-weight: 500;
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: var(--fg);
+    letter-spacing: -0.005em;
+    line-height: 1.25;
+  }
+  .card-body {
+    font-weight: 300;
+    font-size: 12.5px;
+    color: var(--fg-soft);
+    line-height: 1.6;
+    flex: 1;
+  }
+  .card-extra {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0.5px solid transparent;
+    font-weight: 300;
+    font-size: 11.5px;
+    color: var(--fg-mid);
+    line-height: 1.6;
+    transition:
+      max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.3s ease 0.05s,
+      margin-top 0.45s ease,
+      padding-top 0.45s ease,
+      border-top-color 0.45s ease;
+  }
+  .card.open .card-extra {
+    max-height: 240px;
+    opacity: 1;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top-color: var(--hairline);
+  }
+
+  .foot {
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 0.5px solid var(--hairline);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px;
+    color: var(--fg-dim);
+    letter-spacing: 0.04em;
+    opacity: 0;
+    animation: fadeUp 0.6s 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .foot .keys { display: flex; gap: 14px; flex-wrap: wrap; }
+  .foot kbd {
+    background: var(--card-bg);
+    border: 0.5px solid var(--hairline);
+    border-radius: 2px;
+    padding: 1px 5px;
+    font-family: inherit;
+    font-size: 10px;
+    margin-right: 4px;
+  }
+
+  .card:nth-child(1)  { animation-delay: 0.18s; }
+  .card:nth-child(2)  { animation-delay: 0.24s; }
+  .card:nth-child(3)  { animation-delay: 0.30s; }
+  .card:nth-child(4)  { animation-delay: 0.36s; }
+  .card:nth-child(5)  { animation-delay: 0.42s; }
+  .card:nth-child(6)  { animation-delay: 0.48s; }
+  .card:nth-child(7)  { animation-delay: 0.54s; }
+  .card:nth-child(8)  { animation-delay: 0.60s; }
+  .card:nth-child(9)  { animation-delay: 0.66s; }
+  .card:nth-child(10) { animation-delay: 0.72s; }
+  .card:nth-child(11) { animation-delay: 0.78s; }
+  .card:nth-child(12) { animation-delay: 0.84s; }
+
+  .shuffling .card { transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+
+  /* ============ DRIFT (cards continuously float when page is idle) ============ */
+  /* No transition during drift - JS updates transform every frame via rAF */
+  .grid.drifting .card {
+    transition: none;
+  }
+  /* Smooth return when activity resumes */
+  .grid.returning .card {
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* ============ COMPLETION SEQUENCE ============ */
+  .grid.collapsing .card {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+    transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.4, 0, 0.7, 0.2);
+    pointer-events: none;
+  }
+  .grid.collapsing .card:nth-child(1)  { transition-delay: 0.00s; }
+  .grid.collapsing .card:nth-child(2)  { transition-delay: 0.04s; }
+  .grid.collapsing .card:nth-child(3)  { transition-delay: 0.08s; }
+  .grid.collapsing .card:nth-child(4)  { transition-delay: 0.12s; }
+  .grid.collapsing .card:nth-child(5)  { transition-delay: 0.16s; }
+  .grid.collapsing .card:nth-child(6)  { transition-delay: 0.20s; }
+  .grid.collapsing .card:nth-child(7)  { transition-delay: 0.24s; }
+  .grid.collapsing .card:nth-child(8)  { transition-delay: 0.28s; }
+  .grid.collapsing .card:nth-child(9)  { transition-delay: 0.32s; }
+  .grid.collapsing .card:nth-child(10) { transition-delay: 0.36s; }
+  .grid.collapsing .card:nth-child(11) { transition-delay: 0.40s; }
+  .grid.collapsing .card:nth-child(12) { transition-delay: 0.44s; }
+
+  /* Hide the grid entirely after collapse to lock the info away */
+  .grid.locked {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  /* IMPORTANT: these elements have a fadeUp animation with 'forwards' that
+     persists opacity:1 — so we must override the animation here, otherwise
+     our opacity:0 will be ignored. */
+  .legend.locked, .foot.locked, .topbar.locked {
+    opacity: 0;
+    pointer-events: none;
+    animation: none;
+    transition: opacity 0.6s ease;
+  }
+  .header.locked .meta, .header.locked .tagline, .header.locked .title-row {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  /* Header itself must stay visible because the avatar (its child) needs to be
+     visible. The header's content children are hidden individually above. */
+  .header.locked {
+    animation: none;
+    opacity: 1;
+  }
+
+  /* Typed code overlay */
+  .reveal {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    padding: 24px;
+  }
+  .reveal.show { opacity: 1; }
+  .reveal-block {
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .reveal-prefix {
+    font-size: 11px;
+    color: var(--fg-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .reveal-code {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 500;
+    color: var(--fg);
+    letter-spacing: 0.04em;
+    margin-bottom: 28px;
+    min-height: 1.2em;
+    text-transform: uppercase;
+  }
+  .reveal-code::after {
+    content: '_';
+    margin-left: 4px;
+    animation: codeCaret 1.1s steps(2) infinite;
+    color: var(--fg);
+  }
+  .reveal-code.done::after { opacity: 0; }
+  @keyframes codeCaret { 50% { opacity: 0; } }
+  .reveal-body {
+    font-size: clamp(13px, 1.1vw, 16px);
+    color: var(--fg-soft);
+    line-height: 1.7;
+    font-weight: 300;
+    min-height: 5em;
+    text-align: left;
+  }
+  .reveal-cursor {
+    display: inline-block;
+    width: 0.45em;
+    height: 1em;
+    background: var(--fg);
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    transform: translateY(2px);
+    animation: codeCaret 1.1s steps(2) infinite;
+  }
+  .reveal-cursor.done { display: none; }
+
+  /* Centered avatar state - logo moves to middle of screen.
+     Sits noticeably above true center so the final-state drop is visible. */
+  .avatar.centered {
+    position: fixed;
+    left: 50%;
+    top: 32%;
+    width: clamp(120px, 14vw, 200px);
+    height: clamp(120px, 14vw, 200px);
+    transform: translate(-50%, -50%);
+    z-index: 30;
+    transition:
+      left 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+      top 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+      width 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+      height 1.4s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Tucked state - logo moves up and shrinks to make room for the bonus card */
+  .avatar.centered.tucked {
+    top: 14%;
+    width: clamp(70px, 8vw, 110px);
+    height: clamp(70px, 8vw, 110px);
+  }
+  .avatar.centered.tucked .avatar-message {
+    opacity: 0;
+  }
+
+  /* Code input form, appears below centered avatar */
+  .unlock {
+    position: fixed;
+    left: 50%;
+    top: calc(32% + clamp(80px, 9vw, 130px));
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease 0.6s, transform 0.8s ease 0.6s;
+  }
+  .unlock.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .unlock-label {
+    font-size: 10px;
+    color: var(--fg-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .unlock-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg);
+    border: 0.5px solid var(--hairline);
+    border-radius: 4px;
+    padding: 6px 12px;
+    transition: border-color 0.25s ease;
+  }
+  .unlock-form:focus-within {
+    border-color: var(--hairline-strong);
+  }
+  .unlock-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    width: 140px;
+    padding: 4px 0;
+  }
+  .unlock-input::placeholder {
+    color: var(--fg-dim);
+  }
+  .unlock-status {
+    font-size: 10px;
+    color: var(--fg-dim);
+    letter-spacing: 0.06em;
+    min-height: 1em;
+    text-align: center;
+  }
+  .unlock-status.error { color: var(--c-howwork); }
+  .unlock-status.success { color: var(--c-obsess); }
+
+  /* Bonus 13th card, appears centered after correct unlock */
+  .bonus {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.94);
+    width: min(560px, 88vw);
+    background: var(--card-bg);
+    border: 0.5px solid var(--hairline-strong);
+    border-radius: 6px;
+    padding: 32px 36px;
+    z-index: 40;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .bonus.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+  }
+  .bonus::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--fg);
+    opacity: 0.9;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+  }
+  .bonus-num {
+    font-size: 10px;
+    color: var(--fg-dim);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .bonus-title {
+    font-weight: 500;
+    font-size: 20px;
+    margin-bottom: 14px;
+    letter-spacing: -0.005em;
+  }
+  .bonus-body {
+    font-weight: 300;
+    font-size: 14px;
+    color: var(--fg-soft);
+    line-height: 1.7;
+  }
+  .bonus-dismiss {
+    margin-top: 24px;
+    background: transparent;
+    border: 0.5px solid var(--hairline);
+    border-radius: 3px;
+    padding: 7px 18px;
+    color: var(--fg-mid);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    text-transform: lowercase;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .bonus-dismiss:hover {
+    background: var(--card-hover);
+    border-color: var(--hairline-strong);
+    color: var(--fg);
+  }
+
+  /* Final state: logo drops from its 'centered' upper position to true vertical center
+     and grows larger. The user said: move downwards toward the center at the end.
+     We use .avatar.centered.final (higher specificity) to make sure these properties
+     win over .avatar.centered's earlier rules. */
+  .avatar.centered.final {
+    top: 50%;
+    width: clamp(220px, 28vw, 360px);
+    height: clamp(220px, 28vw, 360px);
+  }
+
+  /* In final state, hide every other UI element to truly clear the page.
+     We hide specific elements rather than the whole .page because the avatar
+     lives inside .page and we need it to remain fully visible. */
+  body.final-state .topbar,
+  body.final-state .header-left .title-block,
+  body.final-state .header .meta,
+  body.final-state .legend,
+  body.final-state .grid,
+  body.final-state .foot,
+  body.final-state .reveal,
+  body.final-state .unlock,
+  body.final-state .bonus,
+  body.final-state .grain {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: opacity 0.6s ease;
+  }
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <div class="page">
+    <div class="topbar">
+      <div class="left">
+        <span class="dot"></span>
+        <span>kieran.profile</span>
+      </div>
+      <div class="right">
+        <button id="themeBtn" class="btn" type="button" title="Toggle light/dark">
+          <span class="btn-glyph">◐</span><span id="themeLabel">light</span>
+        </button>
+        <button id="muteBtn" class="btn on" type="button" title="Toggle sound">
+          <span class="btn-glyph">♪</span><span id="muteLabel">sound on</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="header">
+      <div class="header-left">
+        <!--
+          Logo embedded inline. Fills are controlled by CSS so the colors
+          flip in light/dark mode. To swap for a different logo later,
+          replace the entire <svg> below.
+        -->
+        <div class="avatar" id="avatar">
+          <svg class="avatar-logo" viewBox="0 0 59.41 57.75" xmlns="http://www.w3.org/2000/svg" aria-label="Kieran logo">
+            <path class="logo-head" d="M43.49,27.96s.55-8.58-1.08-11.73-9.42-6.75-12.02-6.75c-2.61,0-10.39,3.6-12.02,6.75s-1.08,11.73-1.08,11.73c-4.12-1.98-.67,8.05.36,8.75.33.23,1.35,0,1.35,0,0,0,.98,7.53,5.93,10.4,1.49.86,4.24,1.01,5.47,1.15,1.23-.14,3.98-.29,5.47-1.15,4.95-2.87,5.93-10.4,5.93-10.4,0,0,1.01.23,1.35,0,1.03-.7,4.48-10.73.36-8.75Z"/>
+            <path class="logo-detail" d="M33.77,31.96c-.54-.1-.87-.44-1.13-.89-.44-.78-.76-1.61-1.1-2.44-.22-.53-.59-.75-1.14-.75s-.91.23-1.11.75c-.34.86-.7,1.72-1.17,2.52-.27.47-.65.76-1.19.85-1.96.34-3.98.3-5.93-.09-.82-.16-1.27-.66-1.47-1.47s-.33-1.64-.47-2.48c-.06-.36-.24-.63-.6-.73-.08-.31-.08-.64.06-.94,2.77-.66,6.24-.61,9.01-.08.69.13,1.23.44,1.71.95.77-.06,1.55-.07,2.32-.02.43-.52.97-.84,1.65-.96,2.95-.51,6-.48,8.95.1.2.27.21.68.13.97-.28.12-.49.31-.54.62l-.29,1.71c-.19,1.14-.46,2.09-1.68,2.33-1.99.4-4.04.4-6.05.02ZM26.42,31.68c.54-.06.99-.3,1.26-.73.52-.84.87-1.77.97-2.74.08-.73-.35-1.3-1.09-1.46-1.52-.35-3.11-.36-4.69-.36-.76,0-1.51-.02-2.19.17-.48.27-.75.58-.83,1.11-.18,1.11-.09,2.29.49,3.28.21.35.62.53,1.03.6,1.65.29,3.35.34,5.03.14ZM39.52,31.55c.65-.12,1.04-.49,1.23-1.08.29-.88.59-2.95-.08-3.49-.37-.3-.83-.47-1.32-.5-1.98-.14-3.99-.12-5.93.21-.91.15-1.41.85-1.26,1.74.14.78.47,1.51.85,2.23.16.53.56.82,1.11.97,1.77.23,3.62.25,5.4-.07Z"/>
+          </svg>
+          <div class="avatar-message">that's most of me</div>
+        </div>
+        <div class="title-block">
+          <div class="title-row">
+            <h1 class="name">Kieran</h1>
+            <span class="name-blink" aria-hidden="true"></span>
+          </div>
+          <p class="tagline">Twelve things about me. Click a card to read more. Click a color in the legend to filter.</p>
+        </div>
+      </div>
+      <div class="meta">
+        <span class="meta-count" id="readCount">0</span> / 12 read<br>
+        <span>profile</span>
+      </div>
+    </div>
+
+    <div class="legend" id="legend">
+      <div class="legend-item" data-filter="visible">
+        <span class="legend-swatch visible"></span><span>what I do</span>
+      </div>
+      <div class="legend-item" data-filter="howwork">
+        <span class="legend-swatch howwork"></span><span>how I work</span>
+      </div>
+      <div class="legend-item" data-filter="obsess">
+        <span class="legend-swatch obsess"></span><span>obsessions</span>
+      </div>
+      <div class="legend-item" data-filter="rabbit">
+        <span class="legend-swatch rabbit"></span><span>rabbit holes</span>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="foot">
+      <div>made by Kieran</div>
+    </div>
+  </div>
+
+  <!-- Reveal overlay - typed code and message after completion -->
+  <div class="reveal" id="reveal" aria-live="polite">
+    <div class="reveal-block">
+      <div class="reveal-prefix">your word</div>
+      <div class="reveal-code" id="revealCode"></div>
+      <div class="reveal-body" id="revealBody"></div>
+    </div>
+  </div>
+
+  <!-- Unlock form, appears after code reveal -->
+  <div class="unlock" id="unlock">
+    <div class="unlock-label">type the word to see one more thing</div>
+    <form class="unlock-form" id="unlockForm" autocomplete="off">
+      <input
+        type="text"
+        class="unlock-input"
+        id="unlockInput"
+        placeholder="word..."
+        spellcheck="false"
+        autocapitalize="off"
+        autocorrect="off"
+      >
+    </form>
+    <div class="unlock-status" id="unlockStatus"></div>
+  </div>
+
+  <!-- Bonus 13th card -->
+  <div class="bonus" id="bonus">
+    <div class="bonus-num">13 / 13</div>
+    <div class="bonus-title">Thanks for staying.</div>
+    <div class="bonus-body">
+      You made it through all twelve. That's more attention than most things on the internet get these days, so I owe you something for it.<br><br>
+      If you want the actual reward, find me in person and tell me the word. I'll trade it for something small but real. The exchange rate depends on how creative you're feeling.<br><br>
+      Don't share the word. Half the fun is that you did the work to find it.
+    </div>
+    <button class="bonus-dismiss" id="bonusDismiss" type="button">ok</button>
+  </div>
+
+<script>
+const items = [
+  // ========== WHAT I DO (3) ==========
+  { num: '01', cat: 'visible', tag: 'what I do', icon: '◢', title: 'I weld things',
+    body: "TIG torch, mostly. Still learning my way across different metals. Welds are stronger than the parts they join, and unlike screws and bolts, there's nothing left to come loose.",
+    extra: "Working toward an aluminum welding certification, which is what gets you to weld on boats." },
+  { num: '02', cat: 'visible', tag: 'what I do', icon: '◯', title: 'I make ceramics',
+    body: "I work in a bunch of different clay bodies, depending on what the piece needs. Stoneware, porcelain, anything that survives a hot enough kiln.",
+    extra: "Sometimes I 3D print the clay instead of throwing it. The printer doesn't care if my hands are tired." },
+  { num: '03', cat: 'visible', tag: 'what I do', icon: '✎', title: 'I teach this stuff',
+    body: "STEM director, art teacher. A lot of my day is people asking how something works, or what a particular electronic component does. I usually have a guess.",
+    extra: "The good days are when a student fixes something I couldn't, or breaks something in a way that teaches both of us." },
+
+  // ========== HOW I WORK (3) ==========
+  { num: '04', cat: 'howwork', tag: 'how I work', icon: '⊞', title: "I don't pick a lane",
+    body: "Welding, clay, code, plating, teaching. I treat them as one job, mostly because explaining the actual job at parties takes too long.",
+    extra: "The cool stuff usually happens at the seams. A 3D-printed object can be electroplated to look like solid metal. A welder and a printer can be combined into a metal printer." },
+  { num: '05', cat: 'howwork', tag: 'how I work', icon: '⚒', title: "I'd rather build it than buy it",
+    body: "I've made plating chemistry from scratch. I've built a furnace out of a flowerpot. I run AI models on a Mac that lives next to a stack of welding rods. None of this saved me any money.",
+    extra: "Buying the finished version teaches you nothing about the finished version. Building one teaches you what it costs and what breaks first." },
+  { num: '06', cat: 'howwork', tag: 'how I work', icon: '⚙', title: 'I fix what breaks',
+    body: "Cars, TVs, phones, fridges, washing machines, 3D printers, watches, engines. More things and more kinds of things than I can keep count of. If it's broken, I'll usually have a go at it before it hits the curb.",
+    extra: "You learn more from a broken thing in fifteen minutes than from a working one in a year. The broken one is willing to tell you why." },
+
+  // ========== OBSESSIONS (3) ==========
+  { num: '07', cat: 'obsess', tag: 'obsessions', icon: '⟁', title: 'I ride motorcycles',
+    body: "A Yamaha MT-03. Small, twitchy, and significantly more fun than it has any right to be. Two wheels turns out to be the right number for paying attention.",
+    extra: "It's also a useful weekly reminder that the world doesn't actually care whether you're focused. You either are or you're on the ground." },
+  { num: '08', cat: 'obsess', tag: 'obsessions', icon: '♬', title: 'Sound into shape',
+    body: "I've been building a thing that takes audio and turns it into 3D geometry. Frequencies become curves, loudness becomes height, and a song eventually becomes an object you can hold.",
+    extra: "Sound is invisible, but it has structure. Making that structure physical is one of the more satisfying things I do." },
+  { num: '09', cat: 'obsess', tag: 'obsessions', icon: '◈', title: 'Electronics, opened up',
+    body: "Give me a circuit board and a screwdriver and I'll be busy for an afternoon. I like figuring out which little black square does what, why one capacitor is fat and one is skinny, and whether I can convince the whole thing to turn back on.",
+    extra: "Things go back together more often than not. The times they don't are usually the most educational." },
+
+  // ========== RABBIT HOLES (3) ==========
+  { num: '10', cat: 'rabbit', tag: 'rabbit holes', icon: '◉', title: 'I teach an AI to argue with me',
+    body: "I tell the language model to disagree, push back, and tell me when I'm wrong. People don't always do this. Software, it turns out, can be instructed.",
+    extra: "Telling the robot to disagree is easy. Actually changing my mind when it does, that's the harder part." },
+  { num: '11', cat: 'rabbit', tag: 'rabbit holes', icon: '◊', title: 'Shapes from rules',
+    body: "I write small programs that grow objects out of math. Type in a few numbers, get a tower or a vase or something that looks like a coral reef. Then I 3D print whatever the math made.",
+    extra: "The fun part is when the program produces a shape I didn't predict. That happens more often than I'd care to admit." },
+  { num: '12', cat: 'rabbit', tag: 'rabbit holes', icon: '◐', title: 'Two steps closer to being a robot',
+    body: "I have polyethylene and titanium implanted in me. That's two of the three materials you'd need to start building one of the Terminators. Just saying.",
+    extra: "Knees and joints are mostly engineering problems. Engineering problems have engineering solutions. I'm grateful to whoever figured this out before I needed it." },
+];
+
+// ============ STATE ============
+// All let/const declarations live up top to prevent temporal-dead-zone errors.
+// Functions defined below may be called during initial render (e.g. via
+// mouseenter on cards or applyFilter inside renderCards), so anything they
+// read must already exist at module-evaluation time.
+const grid = document.getElementById('grid');
+const readCount = document.getElementById('readCount');
+const legend = document.getElementById('legend');
+const avatar = document.getElementById('avatar');
+const opened = new Set();
+const TOTAL = items.length;
+let currentOrder = [...items];
+let activeFilter = null;
+let hasCelebrated = false;
+
+// Sound state
+let audioCtx = null;
+let soundOn = true;
+let lastHoverSfx = 0;
+const HOVER_THROTTLE = 120;
+
+// Completion + secret + drift state
+const SECRET_WORD = 'gizmo';
+let completionStarted = false;
+let unlocked = false;
+let driftActive = false;
+let driftEnabled = true;
+let lastActivity = performance.now();
+let driftPositions = new Map();  // card data-num -> {dx, dy, rot}
+let driftRafId = null;
+let idleCheckId = null;
+const IDLE_DRIFT_MS = 12000;     // ms of no mouse movement before drift kicks in
+
+function renderCards(arr) {
+  grid.innerHTML = '';
+  arr.forEach((item) => {
+    const card = document.createElement('div');
+    card.className = 'card ' + item.cat;
+    card.dataset.num = item.num;
+    card.dataset.cat = item.cat;
+    if (opened.has(item.num)) card.classList.add('open');
+
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="card-icon" aria-hidden="true">${item.icon}</div>
+        <div class="card-num-tag">
+          <span class="card-num">${item.num} / ${String(TOTAL).padStart(2,'0')}</span>
+          <span class="card-tag">${item.tag}</span>
+        </div>
+      </div>
+      <div class="card-title">${item.title}</div>
+      <div class="card-body">${item.body}</div>
+      <div class="card-extra">${item.extra}</div>
+      <div class="card-shade" aria-hidden="true"></div>
+    `;
+
+    card.addEventListener('click', () => toggleCard(card, item));
+    card.addEventListener('mouseenter', onCardHover);
+
+    grid.appendChild(card);
+  });
+  applyFilter();
+}
+
+function toggleCard(card, item) {
+  const wasOpen = card.classList.contains('open');
+  if (wasOpen) {
+    card.classList.remove('open');
+    opened.delete(item.num);
+    sfx('close');
+  } else {
+    card.classList.add('open');
+    if (!opened.has(item.num)) {
+      opened.add(item.num);
+      sfx('open');
+    }
+  }
+  readCount.textContent = opened.size;
+  grid.classList.toggle('dimmed', opened.size > 0 && opened.size < TOTAL);
+  checkCompletion();
+}
+
+function checkCompletion() {
+  if (opened.size === TOTAL && !hasCelebrated) {
+    hasCelebrated = true;
+    // Short delay so it follows the open sound rather than colliding with it
+    setTimeout(() => {
+      avatar.classList.add('celebrate', 'lit');
+      sfx('chime');
+      setTimeout(() => avatar.classList.remove('celebrate'), 1300);
+    }, 250);
+    // After the celebrate beat, kick off the full sequence
+    setTimeout(runCompletionSequence, 1800);
+  }
+}
+
+// ============ COMPLETION SEQUENCE ============
+// Cards collapse, code types out, message displays, logo drifts to center,
+// unlock form appears. After the right word is entered, the 13th card shows.
+
+const REVEAL_TEXT = "This is your word. Keep it to yourself. The fun of finding it depends on no one telling you what it was.\n\nType it below to see one more thing.";
+
+async function runCompletionSequence() {
+  if (completionStarted) return;
+  completionStarted = true;
+  driftEnabled = false;  // no drift during the sequence
+  stopDrift(true);
+
+  const grid = document.getElementById('grid');
+  const reveal = document.getElementById('reveal');
+  const revealCode = document.getElementById('revealCode');
+  const revealBody = document.getElementById('revealBody');
+  const header = document.querySelector('.header');
+  const legend = document.getElementById('legend');
+  const foot = document.querySelector('.foot');
+  const topbar = document.querySelector('.topbar');
+
+  // Step 1: collapse the grid cards (cascading fade-out)
+  grid.classList.add('collapsing');
+  legend.classList.add('locked');
+  foot.classList.add('locked');
+  header.classList.add('locked');
+  topbar.classList.add('locked');
+
+  // Step 2: wait for collapse to mostly finish, then lock grid hidden
+  await sleep(1300);
+  grid.classList.add('locked');
+
+  // Step 3: show reveal overlay
+  reveal.classList.add('show');
+  await sleep(400);
+
+  // Step 4: type out the code one character at a time
+  await typeInto(revealCode, SECRET_WORD.toUpperCase(), 110);
+  revealCode.classList.add('done');
+  sfx('chime');
+  await sleep(600);
+
+  // Step 5: type out the body message
+  await typeInto(revealBody, REVEAL_TEXT, 28);
+  await sleep(3000);
+
+  // Step 6: fade the reveal overlay
+  reveal.classList.remove('show');
+  await sleep(800);
+
+  // Step 7: move the avatar to center of screen
+  avatar.classList.add('centered');
+  await sleep(1500);
+
+  // Step 8: show the unlock form
+  const unlock = document.getElementById('unlock');
+  unlock.classList.add('show');
+  document.getElementById('unlockInput').focus();
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function typeInto(el, text, msPerChar) {
+  el.textContent = '';
+  for (const ch of text) {
+    el.textContent += ch;
+    // Subtle audio tick for each non-space character, throttled by char
+    if (ch !== ' ' && ch !== '\n' && Math.random() > 0.35) {
+      sfx('hover');
+    }
+    await sleep(msPerChar + (Math.random() * 30 - 15));
+  }
+}
+
+// Wire up the unlock form
+const unlockForm = document.getElementById('unlockForm');
+const unlockInput = document.getElementById('unlockInput');
+const unlockStatus = document.getElementById('unlockStatus');
+const bonus = document.getElementById('bonus');
+
+unlockForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  handleUnlockSubmit();
+});
+// Belt-and-suspenders: catch Enter directly on the input in case the form
+// submit event doesn't fire for some reason
+unlockInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    e.stopPropagation();
+    handleUnlockSubmit();
+  }
+});
+
+function handleUnlockSubmit() {
+  const entered = unlockInput.value.trim().toLowerCase();
+  if (entered === SECRET_WORD) {
+    unlocked = true;
+    unlockStatus.textContent = 'correct';
+    unlockStatus.className = 'unlock-status success';
+    sfx('chime');
+    setTimeout(() => {
+      document.getElementById('unlock').classList.remove('show');
+      // Tuck the avatar up and small so the bonus card has the middle to itself
+      avatar.classList.add('tucked');
+      bonus.classList.add('show');
+    }, 600);
+  } else if (entered.length > 0) {
+    unlockStatus.textContent = 'not quite';
+    unlockStatus.className = 'unlock-status error';
+    sfx('close');
+    unlockInput.value = '';
+    setTimeout(() => {
+      unlockStatus.textContent = '';
+      unlockStatus.className = 'unlock-status';
+    }, 1800);
+  }
+}
+
+// Dismiss the bonus card and transition to the final state:
+// everything fades except the logo, which grows and settles to the center of the screen.
+function dismissBonus() {
+  if (!bonus.classList.contains('show')) return;
+  bonus.classList.remove('show');
+  sfx('close');
+  // After the bonus card fades, grow the logo and drop it to true center.
+  // Also hide every other UI element via a body class.
+  setTimeout(() => {
+    document.body.classList.add('final-state');
+    avatar.classList.remove('tucked');
+    avatar.classList.add('final');
+    // Apply final positioning via inline styles so we win every specificity battle.
+    avatar.style.top = '50%';
+    avatar.style.left = '50%';
+    avatar.style.transform = 'translate(-50%, -50%)';
+  }, 600);
+}
+
+document.getElementById('bonusDismiss').addEventListener('click', dismissBonus);
+
+// Allow closing the bonus card with click outside as a backup
+bonus.addEventListener('click', (e) => {
+  if (e.target === bonus) {
+    dismissBonus();
+  }
+});
+
+// ============ FILTER ============
+
+function applyFilter() {
+  const cards = grid.querySelectorAll('.card');
+  if (!activeFilter) {
+    grid.classList.remove('filtered');
+    cards.forEach(c => c.classList.remove('filtered-out'));
+    return;
+  }
+  grid.classList.add('filtered');
+  cards.forEach(c => {
+    if (c.dataset.cat === activeFilter) {
+      c.classList.remove('filtered-out');
+    } else {
+      c.classList.add('filtered-out');
+    }
+  });
+}
+
+legend.querySelectorAll('.legend-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const f = item.dataset.filter;
+    if (activeFilter === f) {
+      activeFilter = null;
+      legend.querySelectorAll('.legend-item').forEach(i => i.classList.remove('active'));
+    } else {
+      activeFilter = f;
+      legend.querySelectorAll('.legend-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+    }
+    applyFilter();
+    sfx('click');
+  });
+});
+
+// ============ THEME ============
+const themeBtn = document.getElementById('themeBtn');
+const themeLabel = document.getElementById('themeLabel');
+themeBtn.addEventListener('click', () => {
+  const isLight = document.documentElement.classList.toggle('light');
+  themeLabel.textContent = isLight ? 'dark' : 'light';
+  themeBtn.classList.toggle('on', isLight);
+  sfx('click');
+});
+
+// ============ SOUND ============
+const muteBtn = document.getElementById('muteBtn');
+const muteLabel = document.getElementById('muteLabel');
+
+function ensureAudioCtx() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { return null; }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+// Browsers block audio until user interaction. Unlock the audio context on the
+// first click/keypress so the very first card click actually makes a sound.
+function unlockAudio() {
+  ensureAudioCtx();
+  document.removeEventListener('click', unlockAudio, true);
+  document.removeEventListener('keydown', unlockAudio, true);
+}
+document.addEventListener('click', unlockAudio, true);
+document.addEventListener('keydown', unlockAudio, true);
+
+function sfx(kind) {
+  if (!soundOn) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // Small helper for a single short blip - the building block of all the sounds
+  function blip(start, freq, durSec, peakGain, type) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(freq, start);
+    g.gain.setValueAtTime(0, start);
+    g.gain.linearRampToValueAtTime(peakGain, start + 0.002);
+    g.gain.setValueAtTime(peakGain, start + durSec - 0.005);
+    g.gain.linearRampToValueAtTime(0, start + durSec);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(start);
+    o.stop(start + durSec + 0.01);
+  }
+
+  if (kind === 'chime') {
+    // Three identical short square-wave beeps - "system success" feel, not a melody
+    blip(now,         880, 0.06, 0.05);
+    blip(now + 0.10,  880, 0.06, 0.05);
+    blip(now + 0.20, 1320, 0.10, 0.05);
+    return;
+  }
+
+  if (kind === 'hover') {
+    // Tiny mechanical tap - the feel of a key registering
+    blip(now, 320, 0.022, 0.025);
+    return;
+  }
+
+  if (kind === 'click') {
+    // Sharper click - relay closing
+    blip(now, 420, 0.028, 0.038);
+    return;
+  }
+
+  if (kind === 'open') {
+    // Two-stage tap: down then up. Physical button press feel.
+    blip(now,        380, 0.030, 0.045);
+    blip(now + 0.04, 560, 0.030, 0.035);
+    return;
+  }
+
+  if (kind === 'close') {
+    // Reverse of open, lower
+    blip(now,        420, 0.030, 0.038);
+    blip(now + 0.04, 280, 0.030, 0.030);
+    return;
+  }
+}
+
+function onCardHover() {
+  const now = performance.now();
+  if (now - lastHoverSfx < HOVER_THROTTLE) return;
+  lastHoverSfx = now;
+  sfx('hover');
+}
+
+muteBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  if (soundOn) {
+    ensureAudioCtx();
+    muteBtn.classList.add('on');
+    muteLabel.textContent = 'sound on';
+    sfx('click');
+  } else {
+    muteBtn.classList.remove('on');
+    muteLabel.textContent = 'sound off';
+  }
+});
+
+// ============ DRIFT (cards float when cursor is idle) ============
+// After IDLE_DRIFT_MS of no mouse movement, cards begin to drift in random
+// directions. When activity resumes, they return smoothly to grid positions.
+// Disabled on primary-touch devices (phones, tablets).
+
+// Use matchMedia for accurate detection: 'pointer: coarse' = primarily touch,
+// 'pointer: fine' = primarily mouse. Laptops with touchscreens still register
+// as 'fine' for their main input.
+const isTouchDevice = window.matchMedia &&
+  window.matchMedia('(pointer: coarse)').matches &&
+  !window.matchMedia('(pointer: fine)').matches;
+
+console.log('[drift] init, isTouchDevice:', isTouchDevice, 'idle threshold:', IDLE_DRIFT_MS + 'ms');
+
+function assignDriftPositions() {
+  driftPositions.clear();
+  Array.from(grid.children).forEach((c, i) => {
+    // Each card gets its own velocity vector (pixels per second), starting
+    // position (0,0), starting rotation (0), and a unique phase for sine-wobble.
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 6 + Math.random() * 9;            // 6-15 px/sec
+    const vx = Math.cos(angle) * speed;
+    const vy = Math.sin(angle) * speed;
+    const vrot = (Math.random() - 0.5) * 1.5;       // -0.75 to +0.75 deg/sec
+    const wobblePhase = Math.random() * Math.PI * 2;
+    const wobbleFreq = 0.3 + Math.random() * 0.4;   // Hz-ish
+    driftPositions.set(c.dataset.num, {
+      x: 0, y: 0, rot: 0,
+      vx, vy, vrot,
+      wobblePhase, wobbleFreq
+    });
+  });
+}
+
+let driftLastTimestamp = 0;
+
+function driftFrame(timestamp) {
+  if (!driftActive) {
+    driftRafId = null;
+    return;
+  }
+  if (driftLastTimestamp === 0) driftLastTimestamp = timestamp;
+  const dt = Math.min((timestamp - driftLastTimestamp) / 1000, 0.05); // cap at 50ms to avoid jumps on tab refocus
+  driftLastTimestamp = timestamp;
+  const elapsed = timestamp / 1000;
+
+  const MAX_DRIFT = 140; // cards bounce when they hit ±MAX_DRIFT in any direction
+
+  Array.from(grid.children).forEach(c => {
+    const d = driftPositions.get(c.dataset.num);
+    if (!d) return;
+    // Wobble: tiny sine perturbation for organic feel
+    const wobble = Math.sin(elapsed * d.wobbleFreq * Math.PI * 2 + d.wobblePhase) * 0.4;
+    d.x += (d.vx + wobble * -d.vy * 0.05) * dt;
+    d.y += (d.vy + wobble * d.vx * 0.05) * dt;
+    d.rot += d.vrot * dt;
+    // Soft bounce at boundaries
+    if (d.x > MAX_DRIFT || d.x < -MAX_DRIFT) {
+      d.vx = -d.vx;
+      d.x = Math.max(-MAX_DRIFT, Math.min(MAX_DRIFT, d.x));
+    }
+    if (d.y > MAX_DRIFT || d.y < -MAX_DRIFT) {
+      d.vy = -d.vy;
+      d.y = Math.max(-MAX_DRIFT, Math.min(MAX_DRIFT, d.y));
+    }
+    // Keep rotation bounded too
+    if (d.rot > 8 || d.rot < -8) d.vrot = -d.vrot;
+    c.style.transform = `translate(${d.x}px, ${d.y}px) rotate(${d.rot}deg)`;
+  });
+
+  driftRafId = requestAnimationFrame(driftFrame);
+}
+
+function startDrift() {
+  if (driftActive || !driftEnabled || isTouchDevice || completionStarted) {
+    console.log('[drift] startDrift blocked:',
+      driftActive ? 'already active' :
+      !driftEnabled ? 'disabled' :
+      isTouchDevice ? 'touch device' :
+      completionStarted ? 'completion started' : '?');
+    return;
+  }
+  console.log('[drift] starting continuous drift');
+  driftActive = true;
+  assignDriftPositions();
+  grid.classList.remove('returning');
+  grid.classList.add('drifting');
+  Array.from(grid.children).forEach(c => {
+    // Killing the load-time fadeUp animation releases its 'forwards' hold on
+    // transform AND opacity. The base .card rule has opacity: 0, so we must
+    // explicitly set opacity: 1 to keep the card visible.
+    c.style.animation = 'none';
+    c.style.opacity = '1';
+    c.style.transition = 'none';  // disable CSS transition during per-frame rAF updates
+  });
+  driftLastTimestamp = 0;
+  driftRafId = requestAnimationFrame(driftFrame);
+}
+
+function stopDrift(immediate) {
+  if (!driftActive && !immediate) return;
+  driftActive = false;
+  if (driftRafId !== null) {
+    cancelAnimationFrame(driftRafId);
+    driftRafId = null;
+  }
+  if (immediate) {
+    grid.classList.remove('drifting', 'returning');
+    Array.from(grid.children).forEach(c => {
+      c.style.transform = '';
+      c.style.transition = '';
+      c.style.animation = '';
+      c.style.opacity = '';
+    });
+    return;
+  }
+  // Smoothly transition back to grid positions
+  grid.classList.remove('drifting');
+  grid.classList.add('returning');
+  Array.from(grid.children).forEach(c => {
+    c.style.transition = '';  // restore default transition for the smooth return
+    c.style.transform = '';
+  });
+  // After the smooth return finishes, clear the remaining inline overrides
+  setTimeout(() => {
+    grid.classList.remove('returning');
+    Array.from(grid.children).forEach(c => {
+      c.style.animation = '';
+      c.style.opacity = '';
+    });
+  }, 900);
+}
+
+function markActivity() {
+  lastActivity = performance.now();
+  if (driftActive) stopDrift(false);
+}
+
+if (!isTouchDevice) {
+  document.addEventListener('mousemove', markActivity, { passive: true });
+  document.addEventListener('mousedown', markActivity, { passive: true });
+  document.addEventListener('keydown', markActivity, { passive: true });
+
+  // Idle check: drift kicks in after IDLE_DRIFT_MS without movement
+  idleCheckId = setInterval(() => {
+    if (!driftEnabled || completionStarted) return;
+    const idleFor = performance.now() - lastActivity;
+    if (!driftActive && idleFor > IDLE_DRIFT_MS) {
+      startDrift();
+    }
+  }, 2000);
+}
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return;
+  if (/^[1-9]$/.test(e.key)) {
+    const num = e.key.padStart(2, '0');
+    const card = grid.querySelector(`.card[data-num="${num}"]`);
+    if (card) {
+      const item = currentOrder.find(it => it.num === num);
+      toggleCard(card, item);
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  if (e.key === 'a' || e.key === 'A') {
+    if (opened.size === TOTAL) {
+      Array.from(grid.children).forEach(c => c.classList.remove('open'));
+      opened.clear();
+      sfx('close');
+    } else {
+      Array.from(grid.children).forEach(c => {
+        c.classList.add('open');
+        opened.add(c.dataset.num);
+      });
+      sfx('open');
+    }
+    readCount.textContent = opened.size;
+    grid.classList.toggle('dimmed', opened.size > 0 && opened.size < TOTAL);
+    checkCompletion();
+  }
+  if (e.key === 'Escape') {
+    Array.from(grid.children).forEach(c => c.classList.remove('open'));
+    opened.clear();
+    readCount.textContent = '0';
+    grid.classList.remove('dimmed');
+    if (activeFilter) {
+      activeFilter = null;
+      legend.querySelectorAll('.legend-item').forEach(i => i.classList.remove('active'));
+      applyFilter();
+    }
+    sfx('close');
+  }
+});
+
+// ============ INIT ============
+// Render once everything is defined. All state and functions exist by now.
+renderCards(currentOrder);
+</script>
+</body>
+</html>
