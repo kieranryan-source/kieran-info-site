@@ -868,7 +868,7 @@
   <!-- Reveal overlay - typed code and message after completion -->
   <div class="reveal" id="reveal" aria-live="polite">
     <div class="reveal-block">
-      <div class="reveal-prefix">your word</div>
+      <div class="reveal-prefix">the end</div>
       <div class="reveal-code" id="revealCode"></div>
       <div class="reveal-body" id="revealBody"></div>
     </div>
@@ -897,8 +897,8 @@
     <div class="bonus-title">Thanks for staying.</div>
     <div class="bonus-body">
       You made it through all twelve. That's more attention than most things on the internet get these days, so I owe you something for it.<br><br>
-      If you want the actual reward, find me in person and tell me the word. I'll trade it for something small but real.<br><br>
-      Don't share the word. Half the fun is that you did the work to find it.
+      The word has already been discovered and the reward claimed — someone got here first and traded it in person. So this one's closed, but the satisfaction of finding it yourself still counts for something.<br><br>
+      Either way, thanks for doing the work to read all the way to the end.
     </div>
     <button class="bonus-dismiss" id="bonusDismiss" type="button">ok</button>
   </div>
@@ -971,8 +971,9 @@ let soundOn = true;
 let lastHoverSfx = 0;
 const HOVER_THROTTLE = 120;
 
-// Completion + secret + drift state
-const SECRET_WORD = 'gizmo';
+// Completion + drift state
+// (The secret word has been retired now that the challenge is closed, so it no
+//  longer appears anywhere on the page or in this source.)
 let completionStarted = false;
 let unlocked = false;
 let driftActive = false;
@@ -1050,7 +1051,7 @@ function checkCompletion() {
 // Cards collapse, code types out, message displays, logo drifts to center,
 // unlock form appears. After the right word is entered, the 13th card shows.
 
-const REVEAL_TEXT = "This is your word. Keep it to yourself. The fun of finding it depends on no one telling you what it was.\n\nType it below to see one more thing.";
+const REVEAL_TEXT = "There used to be a secret word here, but it's gone now. Someone already found it and claimed the reward in person, so the challenge is closed and there's nothing left to claim.\n\nStill — nicely done for reading all the way here. One more thing below.";
 
 async function runCompletionSequence() {
   if (completionStarted) return;
@@ -1082,9 +1083,8 @@ async function runCompletionSequence() {
   reveal.classList.add('show');
   await sleep(400);
 
-  // Step 4: type out the code one character at a time
-  await typeInto(revealCode, SECRET_WORD.toUpperCase(), 110);
-  revealCode.classList.add('done');
+  // Step 4: (the secret word used to type out here — retired now that the
+  //          challenge is closed, so nothing is displayed)
   sfx('chime');
   await sleep(600);
 
@@ -1100,10 +1100,10 @@ async function runCompletionSequence() {
   avatar.classList.add('centered');
   await sleep(1500);
 
-  // Step 8: show the unlock form
-  const unlock = document.getElementById('unlock');
-  unlock.classList.add('show');
-  document.getElementById('unlockInput').focus();
+  // Step 8: show the bonus card directly. The "type the word" unlock step is
+  //         retired now that the challenge is closed and the word is gone.
+  avatar.classList.add('tucked');
+  document.getElementById('bonus').classList.add('show');
 }
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
@@ -1141,28 +1141,11 @@ unlockInput.addEventListener('keydown', (e) => {
 });
 
 function handleUnlockSubmit() {
-  const entered = unlockInput.value.trim().toLowerCase();
-  if (entered === SECRET_WORD) {
-    unlocked = true;
-    unlockStatus.textContent = 'correct';
-    unlockStatus.className = 'unlock-status success';
-    sfx('chime');
-    setTimeout(() => {
-      document.getElementById('unlock').classList.remove('show');
-      // Tuck the avatar up and small so the bonus card has the middle to itself
-      avatar.classList.add('tucked');
-      bonus.classList.add('show');
-    }, 600);
-  } else if (entered.length > 0) {
-    unlockStatus.textContent = 'not quite';
-    unlockStatus.className = 'unlock-status error';
-    sfx('close');
-    unlockInput.value = '';
-    setTimeout(() => {
-      unlockStatus.textContent = '';
-      unlockStatus.className = 'unlock-status';
-    }, 1800);
-  }
+  // The challenge is closed and the secret word has been removed, so there is
+  // no longer a word to check against. The unlock form is no longer shown
+  // (the bonus card appears automatically), but this handler is left harmless.
+  unlockStatus.textContent = 'the challenge is closed';
+  unlockStatus.className = 'unlock-status';
 }
 
 // Dismiss the bonus card and transition to the final state:
